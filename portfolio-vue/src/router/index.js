@@ -34,16 +34,29 @@ const router = createRouter({
       meta: { title: 'Kỹ năng & Dự án' }
     },
     {
+      path: '/projects',
+      name: 'projects',
+      component: SkillProject,
+      meta: { title: 'Dự án' }
+    },
+    {
       path: '/blog', 
       name: 'blog-list',
       component: BlogList,
       meta: { title: 'Bài viết công nghệ' }
     },
-    // Route chi tiết bài viết (dùng tham số động :id)
+    // Route chi tiết bài viết theo id
     {
       path: '/blog/:id',
+      name: 'blog-detail-id',
+      component: () => import('../views/BlogDetail.vue'),
+      meta: { title: 'Chi tiết bài viết' }
+    },
+    // Route chi tiết bài viết theo slug
+    {
+      path: '/blog/:slug',
       name: 'blog-detail',
-      component: () => import('../views/BlogDetail.vue'), // Dùng Lazy Loading
+      component: () => import('../views/BlogDetail.vue'),
       meta: { title: 'Chi tiết bài viết' }
     },
     {

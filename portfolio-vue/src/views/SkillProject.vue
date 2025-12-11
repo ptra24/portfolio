@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
-import SkillBar from '@/components/SkillBar.vue'; 
 import ProjectCard from '@/components/ProjectCard.vue';
+import { projectList } from '@/data/portfolioData.js';
 import axios from 'axios';
 
 // ******************************
@@ -9,21 +9,21 @@ import axios from 'axios';
 // ******************************
 
 const backendSkills = ref([
-    { name: 'PHP (Laravel)', percentage: 85, color: 'success' },
-    { name: 'MySQL', percentage: 75, color: 'success' },
-    { name: 'Node.js (Express)', percentage: 60, color: 'success' },
+    { name: 'PHP (Laravel)', desc: 'REST API, Eloquent ORM, Auth, Middleware, Queue, Blade/Vue tích hợp.' },
+    { name: 'MySQL', desc: 'Thiết kế schema, tối ưu truy vấn, index, transaction, migration và seed dữ liệu.' },
+    { name: 'Node.js (Express)', desc: 'Xây API, middleware, xác thực, tích hợp CORS, triển khai trên hosting/VPS.' },
 ]);
 
 const frontendSkills = ref([
-    { name: 'VueJS 3', percentage: 90, color: 'info' },
-    { name: 'HTML & CSS (SASS)', percentage: 95, color: 'info' },
-    { name: 'JavaScript (ES6+)', percentage: 80, color: 'info' },
+    { name: 'VueJS 3', desc: 'Composition API, routing, state cơ bản, tối ưu render, lazy-load, code-splitting.' },
+    { name: 'HTML & CSS (SASS)', desc: 'Responsive, Grid/Flexbox, Bootstrap, component hoá giao diện, chuẩn BEM.' },
+    { name: 'JavaScript (ES6+)', desc: 'Async/Await, module hoá, fetch API, xử lý form, validation và DOM.' },
 ]);
 
 const toolSkills = ref([
-    { name: 'Git & GitHub', percentage: 80, color: 'warning' },
-    { name: 'RESTful API Design', percentage: 70, color: 'warning' },
-    { name: 'Docker (Cơ bản)', percentage: 50, color: 'warning' },
+    { name: 'Git & GitHub', desc: 'Branching, PR/Code review, tag/release, quản lý issue, CI cơ bản.' },
+    { name: 'RESTful API Design', desc: 'Chuẩn hoá endpoint, status code, bảo mật CORS, phân trang, lọc/sort.' },
+    { name: 'Docker (Cơ bản)', desc: 'Container hoá dịch vụ web, viết Dockerfile đơn giản và compose cơ bản.' },
 ]);
 
 
@@ -35,18 +35,18 @@ const projects = ref([]);
 const isProjectLoading = ref(true);
 const projectError = ref(null);
 
-const API_PROJECTS_URL = 'http://127.0.0.1:8000/api/projects';
+const API_PROJECTS_URL = 'http://localhost/ptra/portfolio/api/projects.php';
 
 const fetchProjects = async () => {
   isProjectLoading.value = true;
   projectError.value = null;
   try {
-    // 👈 Gọi API Dự án từ Laravel
     const response = await axios.get(API_PROJECTS_URL);
     projects.value = response.data;
   } catch (err) {
     console.error("Lỗi khi fetch projects:", err);
-    projectError.value = 'Không thể load danh sách dự án từ Backend.';
+    projectError.value = 'Không thể load danh sách dự án từ Backend. Đang hiển thị danh sách mặc định.';
+    projects.value = projectList;
   } finally {
     isProjectLoading.value = false;
   }
@@ -67,15 +67,30 @@ onMounted(() => {
         <div class="row">
             <div class="col-md-6 mb-4">
                 <h4 class="text-success mb-3"><i class="bi bi-server me-2"></i> Backend & Database</h4>
-                <SkillBar v-for="skill in backendSkills" :key="skill.name" :name="skill.name" :percentage="skill.percentage" :color="skill.color" />
+                <ul class="list-group list-group-flush">
+                  <li v-for="skill in backendSkills" :key="skill.name" class="list-group-item">
+                    <div class="fw-bold">{{ skill.name }}</div>
+                    <div class="text-muted small">{{ skill.desc }}</div>
+                  </li>
+                </ul>
             </div>
             <div class="col-md-6 mb-4">
                 <h4 class="text-info mb-3"><i class="bi bi-code-slash me-2"></i> Frontend & Frameworks</h4>
-                <SkillBar v-for="skill in frontendSkills" :key="skill.name" :name="skill.name" :percentage="skill.percentage" :color="skill.color" />
+                <ul class="list-group list-group-flush">
+                  <li v-for="skill in frontendSkills" :key="skill.name" class="list-group-item">
+                    <div class="fw-bold">{{ skill.name }}</div>
+                    <div class="text-muted small">{{ skill.desc }}</div>
+                  </li>
+                </ul>
             </div>
             <div class="col-12">
                 <h4 class="text-warning mb-3"><i class="bi bi-tools me-2"></i> Công Cụ & Khác</h4>
-                <SkillBar v-for="skill in toolSkills" :key="skill.name" :name="skill.name" :percentage="skill.percentage" :color="skill.color" />
+                <ul class="list-group list-group-flush">
+                  <li v-for="skill in toolSkills" :key="skill.name" class="list-group-item">
+                    <div class="fw-bold">{{ skill.name }}</div>
+                    <div class="text-muted small">{{ skill.desc }}</div>
+                  </li>
+                </ul>
             </div>
         </div>
     </section>
@@ -87,10 +102,10 @@ onMounted(() => {
         <div class="spinner-border text-primary" role="status"></div>
         <p class="mt-2">Đang tải danh sách dự án...</p>
       </div>
-      
-      <div v-else-if="projectError" class="alert alert-danger text-center">{{ projectError }}</div>
-      
-      <div v-else class="row">
+
+      <div v-if="projectError" class="alert alert-danger text-center">{{ projectError }}</div>
+
+      <div v-if="projects && projects.length" class="row">
         <div class="col-md-6 mb-4" v-for="project in projects" :key="project.title">
           <ProjectCard 
             :title="project.title" 
@@ -101,6 +116,7 @@ onMounted(() => {
           />
         </div>
       </div>
+      <div v-else class="text-center text-muted py-4">Chưa có dữ liệu dự án.</div>
 
     </section>
   </div>

@@ -9,7 +9,7 @@ const post = ref(null);
 const isLoading = ref(false);
 const error = ref(null);
 
-const API_BASE_URL = 'http://127.0.0.1:8000/api/blog-posts';
+const API_BASE_URL = 'http://localhost/ptra/portfolio/api/blog-post.php';
 
 // Hàm định dạng ngày tháng từ timestamp
 const formatDate = (dateString) => {
@@ -35,8 +35,7 @@ const fetchPostDetail = async (postSlug) => {
   post.value = null;
 
   try {
-    // Gọi API bằng slug: /api/blog-posts/{{slug}}
-    const response = await axios.get(`${API_BASE_URL}/${postSlug}`);
+    const response = await axios.get(`${API_BASE_URL}?slug=${postSlug}`);
     post.value = response.data;
   } catch (err) {
     console.error(`Lỗi khi fetch chi tiết bài viết ${postSlug}:`, err);

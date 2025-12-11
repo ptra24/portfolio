@@ -2,6 +2,7 @@
   <div class="homepage container my-5">
 
       <div v-if="profile && posts && projects">
+          <div v-if="loadError" class="alert alert-warning text-center">{{ loadError }}</div>
           
           <section class="hero-section text-center py-5 mb-5 bg-light rounded shadow-lg">
               <img src="/src/assets/avatar.png" alt="Ảnh cá nhân" class="avatar mb-3">
@@ -33,14 +34,13 @@
           <section id="experience" class="mb-5">
               <h2 class="border-bottom pb-2 mb-4 text-primary">Dự án nổi bật</h2>
               
-              <div v-for="project in projects.slice(0, 2)" :key="project.id" class="card p-4 mb-3 shadow-sm">
+              <div v-for="project in projects.slice(0, 2)" :key="project.title" class="card p-4 mb-3 shadow-sm">
                   <h4 class="fw-bold mb-1">{{ project.title }}</h4>
                   <p class="text-muted mb-1">
                       <i class="bi bi-gear-fill me-1"></i> 
-                      Công nghệ: <strong>{{ project.technologies }}</strong> 
-                      <span class="badge bg-info text-dark ms-2">{{ project.status }}</span>
+                      Công nghệ: <strong>{{ project.tech }}</strong>
                   </p>
-                  <p>{{ project.description }}</p>
+                  <p>{{ project.desc }}</p>
                   <a :href="project.link" target="_blank" class="small">Xem chi tiết trên GitHub <i class="bi bi-arrow-up-right-square"></i></a>
               </div>
 
@@ -109,22 +109,24 @@
 import { ref, onMounted } from 'vue';
 import { RouterLink } from 'vue-router';
 import axios from 'axios';
+import { blogPosts, projectList } from '@/data/portfolioData.js';
 
 // 1. Khai báo state cho Profile, Posts và Projects
 const profile = ref(null);
 const posts = ref(null);
 const projects = ref(null);
+const loadError = ref(null);
 
-const API_URL = 'http://127.0.0.1:8000/api';
+const API_URL = 'http://localhost/ptra/portfolio/api';
 
 // 2. Hàm gọi tất cả API
 const fetchAllData = async () => {
   try {
       // Gọi 3 API cùng lúc bằng Promise.all để tăng tốc độ tải
       const [profileRes, postsRes, projectsRes] = await Promise.all([
-          axios.get(`${API_URL}/profile`),
-          axios.get(`${API_URL}/blog-posts`),
-          axios.get(`${API_URL}/projects`)
+          axios.get(`${API_URL}/profile.php`),
+          axios.get(`${API_URL}/blog-posts.php`),
+          axios.get(`${API_URL}/projects.php`)
       ]);
 
       // Gán dữ liệu vào các state tương ứng
@@ -134,8 +136,10 @@ const fetchAllData = async () => {
 
   } catch (error) {
       console.error('Lỗi khi tải dữ liệu Portfolio:', error);
-      // Xử lý lỗi: Hiển thị thông báo thân thiện hơn cho người dùng
-      alert('Lỗi khi kết nối đến Server Laravel API. Vui lòng kiểm tra Server Backend!');
+      profile.value = {};
+      posts.value = blogPosts;
+      projects.value = projectList;
+      loadError.value = 'Không thể kết nối API. Đang hiển thị dữ liệu mặc định.';
   }
 };
 

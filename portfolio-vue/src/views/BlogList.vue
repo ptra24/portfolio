@@ -56,7 +56,7 @@ const post = reactive({
     error: null,
 });
 
-const API_BASE_URL = 'http://127.0.0.1:8000/api/blog-posts/';
+const API_BASE_URL = 'http://localhost/ptra/portfolio/api/blog-post.php?slug=';
 
 // Hàm gọi API để lấy dữ liệu Bài viết chi tiết
 const fetchPostDetail = async () => {
@@ -70,7 +70,7 @@ const fetchPostDetail = async () => {
         if (err.response && err.response.status === 404) {
              post.error = 'Bài viết không tồn tại.';
         } else {
-             post.error = "Không thể kết nối đến API Laravel. Vui lòng kiểm tra Server và Slug.";
+             post.error = "Không thể kết nối đến API PHP. Vui lòng kiểm tra Apache/MySQL và Slug.";
         }
         post.data = null; // Đặt data về null để hiển thị trường hợp không tìm thấy
     } finally {

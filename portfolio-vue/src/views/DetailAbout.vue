@@ -15,7 +15,7 @@
 
           <div v-else-if="profile.error" class="alert alert-danger">
               Không thể tải thông tin cá nhân: {{ profile.error }}
-              <p class="small mt-2">Vui lòng kiểm tra Server Laravel (`php artisan serve`) và dữ liệu trong bảng `user_profiles`.</p>
+              <p class="small mt-2">Vui lòng kiểm tra API PHP trên XAMPP và dữ liệu trong bảng `user_profiles`.</p>
           </div>
           
           <div v-else-if="profile.data">
@@ -73,7 +73,7 @@ const fetchProfile = async () => {
   profile.loading = true;
   profile.error = null;
   try {
-      const response = await axios.get('http://127.0.0.1:8000/api/profile');
+      const response = await axios.get('http://localhost/ptra/portfolio/api/profile.php');
       profile.data = response.data;
   } catch (err) {
       console.error("Lỗi khi tải Profile:", err);
